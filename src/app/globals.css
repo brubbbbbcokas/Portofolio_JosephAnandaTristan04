@@ -1,0 +1,247 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-editorial: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+
+  --color-midnight: #080b18;
+  --color-deep-navy: #10162b;
+  --color-electric: #477bff;
+  --color-violet: #9875ff;
+  --color-soft-white: #f4f6ff;
+  --color-muted-gray: #9299ae;
+}
+
+:root {
+  color-scheme: dark;
+  --bg-midnight: #080b18;
+  --bg-deep-navy: #10162b;
+  --accent-blue: #477bff;
+  --accent-violet: #9875ff;
+  --text-soft-white: #f4f6ff;
+  --text-muted-gray: #9299ae;
+}
+
+html {
+  background-color: var(--bg-midnight);
+  color: var(--text-soft-white);
+  scroll-padding-top: 5.5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+html[data-motion="full"] {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-midnight);
+  color: var(--text-soft-white);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+  text-rendering: optimizeLegibility;
+  -webkit-tap-highlight-color: rgba(71, 123, 255, 0.18);
+}
+
+::selection {
+  background-color: rgba(71, 123, 255, 0.35);
+  color: #f4f6ff;
+}
+
+:where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+  outline: 2px solid #477bff;
+  outline-offset: 3px;
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Native <dialog> top-layer scroll containment per Modern Web Guidance */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(8, 11, 24, 0.82);
+  backdrop-filter: blur(8px);
+}
+
+/* Subtle editorial grid texture */
+.bg-editorial-grid {
+  background-image:
+    linear-gradient(to right, rgba(244, 246, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(244, 246, 255, 0.035) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* Responsive interactive surfaces (hover effects scoped to fine pointers to avoid sticky mobile hover) */
+.card-interactive {
+  position: relative;
+  transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 260ms ease,
+    box-shadow 280ms ease,
+    background-color 260ms ease;
+}
+
+.spotlight-surface {
+  position: relative;
+  overflow: hidden;
+}
+
+.spotlight-surface::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    420px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(71, 123, 255, 0.14),
+    rgba(152, 117, 255, 0.06) 40%,
+    transparent 70%
+  );
+  transition: opacity 280ms ease;
+}
+
+.btn-alive {
+  position: relative;
+  overflow: hidden;
+  touch-action: manipulation;
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 200ms ease,
+    border-color 200ms ease,
+    box-shadow 240ms ease;
+}
+
+.btn-alive:active {
+  transform: scale(0.98);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card-interactive:hover {
+    border-color: rgba(71, 123, 255, 0.45);
+    box-shadow:
+      0 14px 36px -18px rgba(71, 123, 255, 0.38),
+      0 0 0 1px rgba(152, 117, 255, 0.14);
+  }
+
+  .spotlight-surface:hover::before {
+    opacity: 1;
+  }
+
+  .btn-alive:hover {
+    box-shadow: 0 10px 26px -12px rgba(71, 123, 255, 0.55);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .card-interactive:hover {
+      transform: translate3d(0, -4px, 0);
+    }
+    .btn-alive:hover {
+      transform: translate3d(0, -2px, 0);
+    }
+  }
+
+  html[data-motion="full"] .card-interactive:hover {
+    transform: translate3d(0, -4px, 0);
+  }
+  html[data-motion="full"] .btn-alive:hover {
+    transform: translate3d(0, -2px, 0);
+  }
+}
+
+@keyframes heroFadeUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes gentlePulse {
+  0%, 100% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+}
+
+@keyframes ambientDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(12px, -16px, 0) scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-enter {
+    animation: heroFadeUp 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .hero-enter-delay-1 {
+    animation: heroFadeUp 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+  }
+  .hero-enter-delay-2 {
+    animation: heroFadeUp 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+  }
+  .hero-enter-delay-3 {
+    animation: heroFadeUp 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
+  }
+  .live-dot-pulse {
+    animation: gentlePulse 2.4s ease-in-out infinite;
+  }
+  .ambient-glow-drift {
+    animation: ambientDrift 10s ease-in-out infinite;
+  }
+}
+
+html[data-motion="full"] .live-dot-pulse {
+  animation: gentlePulse 2.4s ease-in-out infinite;
+}
+
+html[data-motion="full"] .ambient-glow-drift {
+  animation: ambientDrift 10s ease-in-out infinite;
+}
+
+/* Subtle custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #080b18;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(146, 153, 174, 0.28);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(71, 123, 255, 0.55);
+}

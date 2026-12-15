@@ -1,0 +1,45 @@
+{
+    "name":  "joseph-tristan-portfolio",
+    "version":  "1.0.0",
+    "private":  true,
+    "scripts":  {
+                    "dev":  "next dev",
+                    "build":  "next build",
+                    "start":  "next start",
+                    "lint":  "eslint",
+                    "typecheck":  "tsc --noEmit",
+                    "test":  "vitest run",
+                    "test:watch":  "vitest"
+                },
+    "dependencies":  {
+                         "@hookform/resolvers":  "^5.0.1",
+                         "@react-three/drei":  "^10.7.9",
+                         "@react-three/fiber":  "^9.8.2",
+                         "clsx":  "^2.1.1",
+                         "lucide-react":  "^1.0.0",
+                         "motion":  "^12.16.0",
+                         "next":  "^16.5.1",
+                         "react":  "^19.3.1",
+                         "react-dom":  "^19.3.1",
+                         "react-hook-form":  "^7.56.4",
+                         "tailwind-merge":  "^3.3.1",
+                         "three":  "^0.187.0",
+                         "zod":  "^3.25.76"
+                     },
+    "devDependencies":  {
+                            "@tailwindcss/postcss":  "^4.3.5",
+                            "@types/node":  "^22.15.29",
+                            "@types/react":  "^19.1.6",
+                            "@types/react-dom":  "^19.1.5",
+                            "@types/three":  "^0.187.0",
+                            "@vitejs/plugin-react":  "^4.5.1",
+                            "eslint":  "^9.28.0",
+                            "eslint-config-next":  "^16.5.1",
+                            "tailwindcss":  "^4.3.5",
+                            "typescript":  "^5.8.3",
+                            "vitest":  "^3.2.4"
+                        },
+    "engines":  {
+                    "node":  "\u003e=20.18.0"
+                }
+}

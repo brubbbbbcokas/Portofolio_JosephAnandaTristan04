@@ -4,11 +4,11 @@ const isDev = process.env.NODE_ENV !== "production";
 
 const cspDirectives = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://vercel.live`,
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval' https://va.vercel-scripts.com" : ""} https://vercel.live`,
   "style-src 'self' 'unsafe-inline' https://vercel.live",
   "img-src 'self' data: blob: https://vercel.live https://vercel.com",
   "font-src 'self' data: https://vercel.live https://assets.vercel.com",
-  "connect-src 'self' https://vercel.live wss://ws-us3.pusher.com",
+  `connect-src 'self'${isDev ? " https://va.vercel-scripts.com" : ""} https://vercel.live wss://ws-us3.pusher.com`,
   "worker-src 'self' blob:",
   "frame-src 'self' https://vercel.live",
   "frame-ancestors 'self'",

@@ -3,13 +3,22 @@
 import { ArrowDownRight, ArrowRight, Download, MapPin } from "lucide-react";
 import { useLocale } from "@/components/providers/app-providers";
 import { HeroCanvas } from "@/components/three/hero-canvas";
+import { KineticRoleBadge } from "@/components/ui/kinetic-role-badge";
 import { SITE_CONFIG } from "@/config/site";
 import { PROFILE_DATA } from "@/data/profile";
+import { showSuccessToast } from "@/lib/alerts";
 import { pickText, UI_COPY } from "@/lib/i18n";
 
 export function HeroSection() {
   const { locale } = useLocale();
   const copy = UI_COPY[locale];
+
+  const handleCvToast = () => {
+    void showSuccessToast(
+      locale === "en" ? "Downloading CV" : "Mengunduh CV",
+      SITE_CONFIG.cvFilename
+    );
+  };
 
   return (
     <section
@@ -45,17 +54,21 @@ export function HeroSection() {
           </div>
 
           <div className="hero-enter-delay-1 space-y-4">
-            <p className="font-editorial text-sm font-medium tracking-wide text-muted-gray sm:text-base">
-              <span className="font-semibold text-soft-white">{PROFILE_DATA.name}</span>
-              {" · "}
-              {pickText(PROFILE_DATA.positioning, locale)}
-            </p>
+            <div className="flex flex-wrap items-center gap-2 text-sm font-medium tracking-wide text-muted-gray sm:text-base">
+              <span className="font-display font-semibold text-soft-white">
+                {PROFILE_DATA.name}
+              </span>
+              <span aria-hidden="true">·</span>
+              <KineticRoleBadge />
+            </div>
 
             <h1 className="font-display text-[2.75rem] font-bold leading-[0.95] tracking-tight text-soft-white sm:text-6xl lg:text-7xl xl:text-[5.25rem]">
               <span className="block">{PROFILE_DATA.headlineLines[0]}</span>
-              <span className="block text-electric">{PROFILE_DATA.headlineLines[1]}</span>
+              <span className="block bg-gradient-to-r from-electric via-electric to-violet bg-clip-text text-transparent">
+                {PROFILE_DATA.headlineLines[1]}
+              </span>
               <span className="block text-soft-white">
-                {PROFILE_DATA.headlineLines[2]?.replace(".", "")}
+                {PROFILE_DATA.headlineLines[2].replace(".", "")}
                 <span className="text-violet">.</span>
               </span>
             </h1>
@@ -80,6 +93,7 @@ export function HeroSection() {
             <a
               href={SITE_CONFIG.cvPath}
               download={SITE_CONFIG.cvFilename}
+              onClick={handleCvToast}
               className="btn-alive group inline-flex min-h-11 items-center gap-2 rounded-lg border border-soft-white/15 bg-deep-navy px-5 py-3 text-sm font-semibold text-soft-white hover:border-electric/60 hover:bg-deep-navy/85"
             >
               <Download
@@ -102,7 +116,7 @@ export function HeroSection() {
           </div>
 
           <dl className="hero-enter-delay-3 grid grid-cols-1 gap-4 border-t border-soft-white/10 pt-6 sm:grid-cols-3">
-            <div className="rounded-lg p-2 transition-colors hover:bg-deep-navy/50">
+            <div className="rounded-lg border border-transparent p-2.5 transition-colors hover:border-soft-white/12 hover:bg-deep-navy/60">
               <dt className="text-xs uppercase tracking-wider text-muted-gray">
                 {locale === "en" ? "Institution" : "Universitas"}
               </dt>
@@ -110,7 +124,7 @@ export function HeroSection() {
                 UMN · {PROFILE_DATA.education.specialization.en}
               </dd>
             </div>
-            <div className="rounded-lg p-2 transition-colors hover:bg-deep-navy/50">
+            <div className="rounded-lg border border-transparent p-2.5 transition-colors hover:border-electric/25 hover:bg-deep-navy/60">
               <dt className="text-xs uppercase tracking-wider text-muted-gray">
                 {locale === "en" ? "QA Experience" : "Pengalaman QA"}
               </dt>
@@ -118,7 +132,7 @@ export function HeroSection() {
                 Telkomsigma (2026)
               </dd>
             </div>
-            <div className="rounded-lg p-2 transition-colors hover:bg-deep-navy/50">
+            <div className="rounded-lg border border-transparent p-2.5 transition-colors hover:border-violet/25 hover:bg-deep-navy/60">
               <dt className="text-xs uppercase tracking-wider text-muted-gray">
                 {locale === "en" ? "Academic Mentoring" : "Asisten Lab"}
               </dt>

@@ -5,6 +5,11 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertCircle, CheckCircle2, Mail, Send } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { useLocale } from "@/components/providers/app-providers";
+import {
+  showContactSuccessModal,
+  showErrorModal,
+  showMailtoFallbackModal,
+} from "@/lib/alerts";
 import { UI_COPY } from "@/lib/i18n";
 import { contactSchema, type ContactInput } from "@/lib/validation";
 import type { ContactSubmissionResult } from "@/types/portfolio";
@@ -44,17 +49,49 @@ export function ContactForm() {
       const payload = (await response.json()) as ContactSubmissionResult;
       setServerResult(payload);
 
-      if (payload.ok && payload.mode === "resend") {
-        reset();
+      if (payload.ok) {
+        if (payload.mode === "resend") {
+          reset();
+          await showContactSuccessModal({
+            title: locale === "en" ? "Message Sent!" : "Pesan Terkirim!",
+            text: payload.message,
+            confirmText: "OK",
+          });
+        } else {
+          await showMailtoFallbackModal({
+            title:
+              locale === "en"
+                ? "Ready to Open Email Client"
+                : "Siap Membuka Aplikasi Email",
+            text: payload.message,
+            mailtoUrl: payload.mailtoUrl,
+            openLabel:
+              locale === "en" ? "Open Email Client" : "Buka Aplikasi Email",
+            cancelLabel: locale === "en" ? "Close" : "Tutup",
+          });
+        }
+      } else {
+        await showErrorModal({
+          title:
+            locale === "en" ? "Unable to Send Message" : "Pesan Tidak Terkirim",
+          text: payload.message,
+          confirmText: "OK",
+        });
       }
     } catch {
+      const fallbackMessage =
+        locale === "en"
+          ? "Network error while submitting. Please use the email or WhatsApp buttons beside this form."
+          : "Terjadi gangguan jaringan saat mengirim. Silakan gunakan tombol Email atau WhatsApp di samping.";
       setServerResult({
         ok: false,
         mode: "mailto-fallback",
-        message:
-          locale === "en"
-            ? "Network error while submitting. Please use the email or WhatsApp buttons beside this form."
-            : "Terjadi gangguan jaringan saat mengirim. Silakan gunakan tombol Email atau WhatsApp di samping.",
+        message: fallbackMessage,
+      });
+      await showErrorModal({
+        title: locale === "en" ? "Network Issue" : "Gangguan Jaringan",
+        text: fallbackMessage,
+        confirmText: "OK",
       });
     }
   };
@@ -64,7 +101,7 @@ export function ContactForm() {
       onSubmit={handleSubmit(onSubmit)}
       noValidate
       aria-labelledby="contact-form-heading"
-      className="space-y-5 rounded-2xl border border-soft-white/12 bg-deep-navy p-6 sm:p-8"
+      className="card-interactive space-y-5 rounded-2xl border border-soft-white/12 bg-deep-navy p-6 sm:p-8"
     >
       <div>
         <h3
@@ -104,7 +141,7 @@ export function ContactForm() {
             aria-invalid={errors.name ? "true" : undefined}
             aria-describedby={errors.name ? "contact-name-error" : undefined}
             placeholder="e.g. Recruiter / Hiring Manager"
-            className="min-h-12 w-full rounded-lg border border-soft-white/15 bg-midnight px-3.5 py-2.5 text-base text-soft-white placeholder:text-muted-gray/55"
+            className="min-h-12 w-full rounded-lg border border-soft-white/15 bg-midnight px-3.5 py-2.5 text-base text-soft-white transition-colors placeholder:text-muted-gray/55 focus:border-electric"
             {...register("name")}
           />
           {errors.name ? (
@@ -136,7 +173,7 @@ export function ContactForm() {
             aria-invalid={errors.email ? "true" : undefined}
             aria-describedby={errors.email ? "contact-email-error" : undefined}
             placeholder="name@company.com"
-            className="min-h-12 w-full rounded-lg border border-soft-white/15 bg-midnight px-3.5 py-2.5 text-base text-soft-white placeholder:text-muted-gray/55"
+            className="min-h-12 w-full rounded-lg border border-soft-white/15 bg-midnight px-3.5 py-2.5 text-base text-soft-white transition-colors placeholder:text-muted-gray/55 focus:border-electric"
             {...register("email")}
           />
           {errors.email ? (
@@ -169,7 +206,7 @@ export function ContactForm() {
               ? "QA / Data Analytics opportunity or collaboration"
               : "Peluang QA / Data Analytics atau kolaborasi"
           }
-          className="min-h-12 w-full rounded-lg border border-soft-white/15 bg-midnight px-3.5 py-2.5 text-base text-soft-white placeholder:text-muted-gray/55"
+          className="min-h-12 w-full rounded-lg border border-soft-white/15 bg-midnight px-3.5 py-2.5 text-base text-soft-white transition-colors placeholder:text-muted-gray/55 focus:border-electric"
           {...register("subject")}
         />
         {errors.subject ? (
@@ -201,7 +238,7 @@ export function ContactForm() {
               ? "Share role details, project scope, or interview timeline..."
               : "Ceritakan detail posisi, proyek, atau jadwal diskusi..."
           }
-          className="min-h-32 w-full rounded-lg border border-soft-white/15 bg-midnight px-3.5 py-2.5 text-base text-soft-white placeholder:text-muted-gray/55"
+          className="min-h-32 w-full rounded-lg border border-soft-white/15 bg-midnight px-3.5 py-2.5 text-base text-soft-white transition-colors placeholder:text-muted-gray/55 focus:border-electric"
           {...register("message")}
         />
         {errors.message ? (
@@ -240,10 +277,10 @@ export function ContactForm() {
             <p>{serverResult.message}</p>
           </div>
 
-          {serverResult.mailtoUrl ? (
+          {serverResult.ok && serverResult.mode === "mailto-fallback" ? (
             <a
               href={serverResult.mailtoUrl}
-              className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-electric px-4 py-2 text-xs font-semibold text-soft-white hover:bg-electric/90"
+              className="btn-alive inline-flex min-h-10 items-center gap-2 rounded-lg bg-electric px-4 py-2 text-xs font-semibold text-soft-white hover:bg-electric/90"
             >
               <Mail className="h-3.5 w-3.5" aria-hidden="true" />
               <span>
@@ -259,7 +296,7 @@ export function ContactForm() {
       <button
         type="submit"
         disabled={isSubmitting}
-        className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-electric px-5 py-3 text-sm font-semibold text-soft-white transition-colors hover:bg-electric/90 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+        className="btn-alive inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-electric px-5 py-3 text-sm font-semibold text-soft-white hover:bg-electric/90 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
       >
         <Send className="h-4 w-4" aria-hidden="true" />
         <span>{isSubmitting ? copy.formSending : copy.formSubmit}</span>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { AlertTriangle, ExternalLink, FolderGit2, Info, X } from "lucide-react";
+import { AlertTriangle, ExternalLink, FolderGit2, X } from "lucide-react";
 import { useLocale } from "@/components/providers/app-providers";
 import { ProjectVisual } from "@/components/projects/project-visual";
 import { pickList, pickText, UI_COPY } from "@/lib/i18n";
@@ -197,39 +197,32 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
             </ul>
           </section>
 
-          <div className="border-t border-soft-white/10 pt-5">
-            {validRepo || validDemo ? (
-              <div className="flex flex-wrap gap-3">
-                {validRepo ? (
-                  <a
-                    href={validRepo}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-soft-white/15 bg-midnight px-4 py-2 text-sm font-semibold text-soft-white hover:border-electric"
-                  >
-                    <FolderGit2 className="h-4 w-4 text-electric" aria-hidden="true" />
-                    <span>Repository</span>
-                  </a>
-                ) : null}
-                {validDemo ? (
-                  <a
-                    href={validDemo}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-electric px-4 py-2 text-sm font-semibold text-soft-white hover:bg-electric/90"
-                  >
-                    <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                    <span>Live Demo</span>
-                  </a>
-                ) : null}
-              </div>
-            ) : (
-              <p className="flex items-center gap-2 rounded-lg border border-soft-white/10 bg-midnight/60 px-3.5 py-2.5 text-xs text-muted-gray">
-                <Info className="h-4 w-4 shrink-0 text-electric" aria-hidden="true" />
-                <span>{copy.linksPlaceholder}</span>
-              </p>
-            )}
-          </div>
+          {validRepo || validDemo ? (
+            <div className="flex flex-wrap gap-3 border-t border-soft-white/10 pt-5">
+              {validRepo ? (
+                <a
+                  href={validRepo}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-alive inline-flex min-h-10 items-center gap-2 rounded-lg border border-soft-white/15 bg-midnight px-4 py-2 text-sm font-semibold text-soft-white hover:border-electric"
+                >
+                  <FolderGit2 className="h-4 w-4 text-electric" aria-hidden="true" />
+                  <span>Repository</span>
+                </a>
+              ) : null}
+              {validDemo ? (
+                <a
+                  href={validDemo}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-alive inline-flex min-h-10 items-center gap-2 rounded-lg bg-electric px-4 py-2 text-sm font-semibold text-soft-white hover:bg-electric/90"
+                >
+                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                  <span>Live Demo</span>
+                </a>
+              ) : null}
+            </div>
+          ) : null}
         </div>
       ) : null}
     </dialog>

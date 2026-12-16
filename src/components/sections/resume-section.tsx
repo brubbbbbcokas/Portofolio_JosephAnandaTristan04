@@ -7,6 +7,7 @@ import { useLocale } from "@/components/providers/app-providers";
 import { SectionHeader } from "@/components/ui/section-header";
 import { SITE_CONFIG } from "@/config/site";
 import { PROFILE_DATA } from "@/data/profile";
+import { showSuccessToast } from "@/lib/alerts";
 import { pickText, UI_COPY } from "@/lib/i18n";
 
 export function ResumeSection() {
@@ -42,6 +43,12 @@ export function ResumeSection() {
                 <a
                   href={SITE_CONFIG.cvPath}
                   download={SITE_CONFIG.cvFilename}
+                  onClick={() => {
+                    void showSuccessToast(
+                      locale === "en" ? "Downloading CV" : "Mengunduh CV",
+                      SITE_CONFIG.cvFilename
+                    );
+                  }}
                   className="btn-alive group inline-flex min-h-11 items-center gap-2 rounded-lg bg-electric px-5 py-3 text-sm font-semibold text-soft-white hover:bg-electric/90"
                 >
                   <Download className="h-4 w-4" aria-hidden="true" />

@@ -163,7 +163,7 @@ function DataPacket({
   );
 }
 
-function PortraitMonolith({ hovered, isMobile }: { hovered: boolean; isMobile: boolean }) {
+function PortraitMonolith({ hovered, isMobile, calmMode }: { hovered: boolean; isMobile: boolean; calmMode: boolean }) {
   const groupRef = useRef<THREE.Group>(null);
   const ringARef = useRef<THREE.Mesh>(null);
   const ringBRef = useRef<THREE.Mesh>(null);
@@ -236,7 +236,8 @@ function PortraitMonolith({ hovered, isMobile }: { hovered: boolean; isMobile: b
 
       // Gentle alive sway + interactive pointer tilt while keeping face forward
       const targetRotX = state.pointer.y * 0.16;
-      const targetRotY = Math.sin(t * 0.55) * 0.16 + state.pointer.x * 0.24;
+      const sway = calmMode ? 0 : Math.sin(t * 0.55) * 0.16;
+      const targetRotY = sway + state.pointer.x * 0.24;
       groupRef.current.rotation.x = THREE.MathUtils.lerp(
         groupRef.current.rotation.x,
         targetRotX,
@@ -249,21 +250,22 @@ function PortraitMonolith({ hovered, isMobile }: { hovered: boolean; isMobile: b
       );
     }
 
+    const ringFactor = calmMode ? 0.25 : 1;
     if (ringARef.current) {
-      ringARef.current.rotation.z -= dt * 0.26;
+      ringARef.current.rotation.z -= dt * 0.26 * ringFactor;
     }
     if (ringBRef.current) {
-      ringBRef.current.rotation.x += dt * 0.18;
-      ringBRef.current.rotation.y += dt * 0.12;
+      ringBRef.current.rotation.x += dt * 0.18 * ringFactor;
+      ringBRef.current.rotation.y += dt * 0.12 * ringFactor;
     }
     if (ringCRef.current) {
-      ringCRef.current.rotation.y -= dt * 0.2;
+      ringCRef.current.rotation.y -= dt * 0.2 * ringFactor;
     }
   });
 
   return (
     <group ref={groupRef}>
-      <Float speed={1.5} rotationIntensity={0.08} floatIntensity={0.32}>
+      <Float speed={calmMode ? 0.5 : 1.5} rotationIntensity={calmMode ? 0.02 : 0.08} floatIntensity={calmMode ? 0.12 : 0.32}>
         {/* Outer Glowing Metallic-Glass Monolith Frame */}
         <RoundedBox args={[2.58, 2.1, 0.11]} radius={0.14} smoothness={5}>
           <meshPhysicalMaterial
@@ -415,7 +417,7 @@ function PortraitMonolith({ hovered, isMobile }: { hovered: boolean; isMobile: b
         count={isMobile ? 20 : 46}
         scale={5.2}
         size={1.6}
-        speed={0.35}
+        speed={calmMode ? 0.1 : 0.35}
         color="#9875FF"
         opacity={0.55}
       />
@@ -439,7 +441,7 @@ function PortraitMonolith({ hovered, isMobile }: { hovered: boolean; isMobile: b
   );
 }
 
-export default function HeroScene({ isInView = true, isCoarsePointer = false }: { isInView?: boolean; isCoarsePointer?: boolean }) {
+export default function HeroScene({ isInView = true, isCoarsePointer = false, calmMode = false }: { isInView?: boolean; isCoarsePointer?: boolean; calmMode?: boolean }) {
   const [hovered, setHovered] = useState(false);
 
   return (
@@ -464,7 +466,7 @@ export default function HeroScene({ isInView = true, isCoarsePointer = false }: 
         <pointLight position={[-4, -3, 4]} intensity={18} color="#9875FF" />
         <directionalLight position={[0, 3, 5]} intensity={1.15} color="#F4F6FF" />
         <Suspense fallback={null}>
-          <PortraitMonolith hovered={hovered} isMobile={isCoarsePointer} />
+          <PortraitMonolith hovered={hovered} isMobile={isCoarsePointer} calmMode={calmMode} />
         </Suspense>
         {!isCoarsePointer ? (
           <OrbitControls

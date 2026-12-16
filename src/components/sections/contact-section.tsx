@@ -8,6 +8,7 @@ import { ContactForm } from "@/components/contact/contact-form";
 import { useLocale } from "@/components/providers/app-providers";
 import { SectionHeader } from "@/components/ui/section-header";
 import { PROFILE_DATA } from "@/data/profile";
+import { showSuccessToast } from "@/lib/alerts";
 import { UI_COPY } from "@/lib/i18n";
 
 export function ContactSection() {
@@ -19,6 +20,7 @@ export function ContactSection() {
     try {
       await navigator.clipboard.writeText(PROFILE_DATA.contact.email);
       setCopied(true);
+      void showSuccessToast(copy.copiedEmail, PROFILE_DATA.contact.email);
       setTimeout(() => setCopied(false), 2500);
     } catch {
       setCopied(false);

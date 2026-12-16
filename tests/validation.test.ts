@@ -1,8 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { buildMailtoUrl, contactSchema } from "@/lib/validation";
-import { escapeHtml, isSafeExternalUrl, sanitizeSingleLine } from "@/lib/sanitize";
+import {
+  escapeHtml,
+  isSafeExternalUrl,
+  sanitizeSingleLine,
+  stripHtmlTags,
+} from "@/lib/sanitize";
+import { containsSuspiciousInjectionPattern } from "@/lib/security";
 
-describe("Contact form schema & sanitization", () => {
+describe("Contact form schema, sanitization & injection defense", () => {
   it("accepts a valid contact inquiry", () => {
     const parsed = contactSchema.safeParse({
       name: "Nadia Putri",
@@ -31,10 +37,20 @@ describe("Contact form schema & sanitization", () => {
     expect(cleaned).toBe("Subject Bcc: attacker@evil.test");
   });
 
-  it("escapes HTML characters cleanly", () => {
+  it("strips HTML tags and escapes HTML characters cleanly", () => {
+    expect(stripHtmlTags("<b>Hello</b> <script>alert(1)</script>")).toBe(
+      "Hello alert(1)"
+    );
     expect(escapeHtml(`<script>alert("xss")</script>`)).toBe(
       "&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt;"
     );
+  });
+
+  it("detects common SQLi and XSS probe patterns", () => {
+    expect(containsSuspiciousInjectionPattern("' OR 1=1 --")).toBe(true);
+    expect(containsSuspiciousInjectionPattern("UNION SELECT password FROM users")).toBe(true);
+    expect(containsSuspiciousInjectionPattern("<script>alert(1)</script>")).toBe(true);
+    expect(containsSuspiciousInjectionPattern("Looking to schedule a QA interview next week.")).toBe(false);
   });
 
   it("validates external URLs safely", () => {

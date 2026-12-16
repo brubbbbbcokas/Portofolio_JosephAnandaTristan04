@@ -4,7 +4,7 @@ export function pickText(text: LocalizedText, locale: Locale): string {
   return locale === "id" ? text.id : text.en;
 }
 
-export function pickList(list: LocalizedList, locale: Locale): string[] {
+export function pickList(list: LocalizedList, locale: Locale): readonly string[] {
   return locale === "id" ? list.id : list.en;
 }
 
@@ -41,7 +41,6 @@ export const UI_COPY = {
     methodologyLabel: "Methodology",
     toolsLabel: "Tools & Technologies",
     outcomesLabel: "Documented Outcomes",
-    linksPlaceholder: "Public repository / live demo link not yet linked. Edit src/data/projects.ts when available.",
     resumeEyebrow: "05 · Curriculum Vitae",
     resumeHeading: "Ready for recruiter review.",
     resumeSub: "Download the verified PDF directly or inspect the document in-browser before reaching out.",
@@ -99,7 +98,6 @@ export const UI_COPY = {
     methodologyLabel: "Metodologi",
     toolsLabel: "Alat & Teknologi",
     outcomesLabel: "Hasil Proyek",
-    linksPlaceholder: "Tautan repositori publik / demo belum ditautkan. Perbarui src/data/projects.ts jika sudah tersedia.",
     resumeEyebrow: "05 · Curriculum Vitae",
     resumeHeading: "Siap ditinjau oleh rekruter.",
     resumeSub: "Unduh file PDF resmi secara langsung atau pratinjau dokumen di browser sebelum menghubungi.",

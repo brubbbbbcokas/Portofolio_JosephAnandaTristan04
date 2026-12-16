@@ -32,8 +32,9 @@ export function AboutSection() {
         </Reveal>
 
         <div className="grid gap-6 lg:grid-cols-12">
-          <Reveal className="space-y-6 lg:col-span-6" delay={0.05}>
-            <SpotlightCard className="rounded-2xl border border-soft-white/10 bg-deep-navy p-6 sm:p-8">
+          <div className="space-y-6 lg:col-span-6">
+            <Reveal delay={0.05} variant="pop">
+              <SpotlightCard className="rounded-2xl border border-soft-white/10 bg-deep-navy p-6 sm:p-8">
               <div className="flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.18em] text-violet">
                 <Sparkles className="h-4 w-4" aria-hidden="true" />
                 <span>
@@ -46,9 +47,11 @@ export function AboutSection() {
               <p className="mt-3 text-sm leading-relaxed text-muted-gray sm:text-base">
                 {pickText(PROFILE_DATA.philosophyBody, locale)}
               </p>
-            </SpotlightCard>
+              </SpotlightCard>
+            </Reveal>
 
-            <SpotlightCard className="rounded-2xl border border-soft-white/10 bg-deep-navy p-6 sm:p-8">
+            <Reveal delay={0.12} variant="pop">
+              <SpotlightCard className="rounded-2xl border border-soft-white/10 bg-deep-navy p-6 sm:p-8">
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-electric">
@@ -94,10 +97,11 @@ export function AboutSection() {
                   )}
                 </ul>
               </div>
-            </SpotlightCard>
-          </Reveal>
+              </SpotlightCard>
+            </Reveal>
+          </div>
 
-          <Reveal className="lg:col-span-6" delay={0.1}>
+          <Reveal className="lg:col-span-6" delay={0.15} variant="pop">
             <SpotlightCard className="flex h-full flex-col justify-between rounded-2xl border border-soft-white/10 bg-deep-navy p-6 sm:p-8">
               <div>
                 <p className="font-editorial text-xs font-semibold uppercase tracking-[0.2em] text-electric">

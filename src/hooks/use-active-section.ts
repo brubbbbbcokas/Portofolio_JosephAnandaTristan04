@@ -1,41 +1,94 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { SectionId } from "@/types/portfolio";
 
-export function useActiveSection(sectionIds: string[], defaultId = "home"): string {
-  const [activeId, setActiveId] = useState<string>(defaultId);
+export function useActiveSection(
+  sectionIds: readonly SectionId[],
+  defaultId: SectionId
+) {
+  const [activeId, setActiveId] = useState<SectionId>(defaultId);
+  const [scrolled, setScrolled] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const lockUntilRef = useRef<number>(0);
+
+  const lockSection = useCallback((id: SectionId) => {
+    lockUntilRef.current = Date.now() + 900;
+    setActiveId(id);
+  }, []);
 
   useEffect(() => {
     if (typeof window === "undefined" || sectionIds.length === 0) return;
 
-    const elements = sectionIds
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => el !== null);
+    let rafId = 0;
 
-    if (elements.length === 0) return;
+    const computeActive = () => {
+      const y = window.scrollY;
+      setScrolled(y > 20);
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+      const maxScroll = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      setScrollProgress(Math.min(1, Math.max(0, y / maxScroll)));
 
-        if (visible[0]?.target.id) {
-          setActiveId(visible[0].target.id);
-        }
-      },
-      {
-        rootMargin: "-25% 0px -55% 0px",
-        threshold: [0.1, 0.3, 0.6],
+      if (Date.now() < lockUntilRef.current) {
+        return;
       }
-    );
 
-    for (const el of elements) {
-      observer.observe(el);
-    }
+      if (y < 40) {
+        setActiveId(sectionIds[0] ?? defaultId);
+        return;
+      }
 
-    return () => observer.disconnect();
-  }, [sectionIds]);
+      if (window.innerHeight + y >= document.documentElement.scrollHeight - 48) {
+        const last = sectionIds[sectionIds.length - 1];
+        if (last) setActiveId(last);
+        return;
+      }
 
-  return activeId;
+      const triggerY = y + 140;
+      let matched: SectionId = sectionIds[0] ?? defaultId;
+
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const top = el.getBoundingClientRect().top + y;
+        if (top <= triggerY) {
+          matched = id;
+        }
+      }
+
+      setActiveId(matched);
+    };
+
+    const onScrollOrResize = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        computeActive();
+      });
+    };
+
+    const onHashChange = () => {
+      const hash = window.location.hash.replace(/^#/, "") as SectionId;
+      if (sectionIds.includes(hash)) {
+        lockSection(hash);
+      }
+    };
+
+    computeActive();
+    window.addEventListener("scroll", onScrollOrResize, { passive: true });
+    window.addEventListener("resize", onScrollOrResize, { passive: true });
+    window.addEventListener("hashchange", onHashChange);
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScrollOrResize);
+      window.removeEventListener("resize", onScrollOrResize);
+      window.removeEventListener("hashchange", onHashChange);
+    };
+  }, [sectionIds, defaultId, lockSection]);
+
+  return { activeId, lockSection, scrolled, scrollProgress };
 }

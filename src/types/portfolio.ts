@@ -1,103 +1,122 @@
 export type Locale = "en" | "id";
 
+export type SectionId =
+  | "home"
+  | "about"
+  | "experience"
+  | "skills"
+  | "projects"
+  | "resume"
+  | "contact";
+
 export interface LocalizedText {
-  en: string;
-  id: string;
+  readonly en: string;
+  readonly id: string;
 }
 
 export interface LocalizedList {
-  en: string[];
-  id: string[];
+  readonly en: readonly string[];
+  readonly id: readonly string[];
 }
 
 export interface NavItem {
-  id: string;
-  href: string;
-  label: LocalizedText;
+  readonly id: SectionId;
+  readonly href: `#${SectionId}`;
+  readonly label: LocalizedText;
 }
 
 export interface AvailabilityStatus {
-  isAvailable: boolean;
-  label: LocalizedText;
+  readonly isAvailable: boolean;
+  readonly label: LocalizedText;
 }
 
 export interface EducationEntry {
-  institution: string;
-  degree: LocalizedText;
-  specialization: LocalizedText;
+  readonly institution: string;
+  readonly degree: LocalizedText;
+  readonly specialization: LocalizedText;
   /**
    * Editable period.
    * Note: Newer CV lists "Aug 2025 - Aug 2027 (Perkiraan)", whereas older CV lists "Aug 2023 - Aug 2027 (Expected)" (Angkatan 2023).
    * Using 2023 - 2027 to stay consistent with 2024 organizational & Feb 2025 lab assistant roles; edit here if needed.
    */
-  period: LocalizedText;
-  location: string;
-  relevantAreas: LocalizedList;
-  optionalGpaNote?: string;
+  readonly period: LocalizedText;
+  readonly location: string;
+  readonly relevantAreas: LocalizedList;
+  readonly optionalGpaNote?: string;
 }
 
 export interface JourneyStep {
-  year: string;
-  title: LocalizedText;
-  subtitle: LocalizedText;
-  description: LocalizedText;
+  readonly year: string;
+  readonly title: LocalizedText;
+  readonly subtitle: LocalizedText;
+  readonly description: LocalizedText;
 }
 
 export interface ProfileData {
-  name: string;
-  shortName: string;
-  positioning: LocalizedText;
-  headlineLines: string[];
-  heroSubheadline: LocalizedText;
-  summary: LocalizedText;
-  philosophyTitle: LocalizedText;
-  philosophyBody: LocalizedText;
-  avatarPath: string;
-  location: string;
-  availability: AvailabilityStatus;
-  education: EducationEntry;
-  journey: JourneyStep[];
-  contact: {
-    email: string;
-    whatsappNumber: string;
-    whatsappDisplay: string;
-    whatsappUrl: string;
-    linkedinUrl: string;
-    existingPortfolioUrl: string;
+  readonly name: string;
+  readonly shortName: string;
+  readonly positioning: LocalizedText;
+  readonly headlineLines: readonly [string, string, string];
+  readonly heroSubheadline: LocalizedText;
+  readonly summary: LocalizedText;
+  readonly philosophyTitle: LocalizedText;
+  readonly philosophyBody: LocalizedText;
+  readonly avatarPath: string;
+  readonly location: string;
+  readonly availability: AvailabilityStatus;
+  readonly education: EducationEntry;
+  readonly journey: readonly JourneyStep[];
+  readonly contact: {
+    readonly email: string;
+    readonly whatsappNumber: string;
+    readonly whatsappDisplay: string;
+    readonly whatsappUrl: string;
+    readonly linkedinUrl: string;
+    readonly existingPortfolioUrl: string;
   };
-  cv: {
-    filePath: string;
-    downloadFilename: string;
-    lastUpdatedLabel: LocalizedText;
+  readonly cv: {
+    readonly filePath: string;
+    readonly downloadFilename: string;
+    readonly lastUpdatedLabel: LocalizedText;
   };
 }
 
 export type ExperienceKind = "work" | "organization";
 
 export interface ExperienceItem {
-  id: string;
-  kind: ExperienceKind;
-  organization: string;
-  role: LocalizedText;
-  period: LocalizedText;
-  location: string;
-  context: LocalizedText;
-  description: LocalizedText;
-  responsibilities: LocalizedList;
-  skills: string[];
-  highlight?: boolean;
-  sourceNote?: string;
+  readonly id: string;
+  readonly kind: ExperienceKind;
+  readonly organization: string;
+  readonly role: LocalizedText;
+  readonly period: LocalizedText;
+  readonly location: string;
+  readonly context: LocalizedText;
+  readonly description: LocalizedText;
+  readonly responsibilities: LocalizedList;
+  readonly skills: readonly string[];
+  readonly highlight?: boolean;
+  readonly sourceNote?: string;
+}
+
+export type SkillCategoryId =
+  | "quality-assurance"
+  | "data-analytics"
+  | "data-science"
+  | "database-development"
+  | "professional-skills";
+
+export interface SkillItem {
+  readonly name: string;
+  readonly badge: string;
+  readonly context: LocalizedText;
 }
 
 export interface SkillCategory {
-  id: string;
-  title: LocalizedText;
-  subtitle: LocalizedText;
-  accent: "blue" | "violet";
-  skills: {
-    name: string;
-    context: LocalizedText;
-  }[];
+  readonly id: SkillCategoryId;
+  readonly title: LocalizedText;
+  readonly subtitle: LocalizedText;
+  readonly accent: "blue" | "violet";
+  readonly skills: readonly SkillItem[];
 }
 
 export type ProjectCategory =
@@ -107,30 +126,59 @@ export type ProjectCategory =
   | "Web Development"
   | "IoT";
 
+export type ProjectVisualVariant = "iot" | "ml" | "tableau" | "uiux" | "ecommerce";
+
 export interface ProjectItem {
-  id: string;
-  slug: string;
-  title: LocalizedText;
-  category: ProjectCategory;
-  year: string;
-  shortDescription: LocalizedText;
-  problemStatement: LocalizedText;
-  objectives: LocalizedList;
-  methodology: LocalizedList;
-  tools: string[];
-  outcomes: LocalizedList;
-  disclaimer?: LocalizedText;
-  repoUrl?: string;
-  demoUrl?: string;
-  screenshotPath?: string;
-  visualVariant: "iot" | "ml" | "tableau" | "uiux" | "ecommerce";
-  featuredTag: LocalizedText;
+  readonly id: string;
+  readonly slug: string;
+  readonly title: LocalizedText;
+  readonly category: ProjectCategory;
+  readonly year: string;
+  readonly shortDescription: LocalizedText;
+  readonly problemStatement: LocalizedText;
+  readonly objectives: LocalizedList;
+  readonly methodology: LocalizedList;
+  readonly tools: readonly string[];
+  readonly outcomes: LocalizedList;
+  readonly disclaimer?: LocalizedText;
+  readonly repoUrl?: string;
+  readonly demoUrl?: string;
+  readonly screenshotPath?: string;
+  readonly visualVariant: ProjectVisualVariant;
+  readonly featuredTag: LocalizedText;
 }
 
-export interface ContactSubmissionResult {
-  ok: boolean;
-  mode: "resend" | "mailto-fallback";
-  message: string;
-  mailtoUrl?: string;
-  fieldErrors?: Partial<Record<"name" | "email" | "subject" | "message", string>>;
+export type ContactField = "name" | "email" | "subject" | "message";
+
+export type ContactErrorCode =
+  | "VALIDATION_ERROR"
+  | "RATE_LIMITED"
+  | "PAYLOAD_TOO_LARGE"
+  | "BAD_REQUEST"
+  | "FORBIDDEN_ORIGIN";
+
+export type ContactSubmissionResult =
+  | {
+      readonly ok: true;
+      readonly mode: "resend";
+      readonly message: string;
+      readonly mailtoUrl?: undefined;
+    }
+  | {
+      readonly ok: true;
+      readonly mode: "mailto-fallback";
+      readonly message: string;
+      readonly mailtoUrl: string;
+    }
+  | {
+      readonly ok: false;
+      readonly code?: ContactErrorCode;
+      readonly mode: "mailto-fallback";
+      readonly message: string;
+      readonly mailtoUrl?: undefined;
+      readonly fieldErrors?: Partial<Record<ContactField, string>>;
+    };
+
+export function assertNever(value: never): never {
+  throw new Error(`Unexpected value: ${String(value)}`);
 }

@@ -3,19 +3,31 @@ import { getServerEnv } from "@/config/env";
 import { PROFILE_DATA } from "@/data/profile";
 import { checkContactRateLimit } from "@/lib/rate-limit";
 import { escapeHtml } from "@/lib/sanitize";
+import {
+  containsSuspiciousInjectionPattern,
+  extractClientIp,
+  isAllowedRequestOrigin,
+  MAX_CONTACT_PAYLOAD_BYTES,
+} from "@/lib/security";
 import { buildMailtoUrl, contactSchema } from "@/lib/validation";
+import type { ContactField, ContactSubmissionResult } from "@/types/portfolio";
 
-function getClientIp(request: NextRequest): string {
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) {
-    const first = forwarded.split(",")[0]?.trim();
-    if (first) return first;
+export async function POST(
+  request: NextRequest
+): Promise<NextResponse<ContactSubmissionResult>> {
+  if (!isAllowedRequestOrigin(request)) {
+    return NextResponse.json(
+      {
+        ok: false,
+        code: "FORBIDDEN_ORIGIN",
+        mode: "mailto-fallback",
+        message: "Cross-origin contact submissions are blocked.",
+      },
+      { status: 403 }
+    );
   }
-  return request.headers.get("x-real-ip")?.trim() || "unknown";
-}
 
-export async function POST(request: NextRequest) {
-  const ip = getClientIp(request);
+  const ip = extractClientIp(request.headers);
   const rateLimit = await checkContactRateLimit(ip);
 
   if (!rateLimit.allowed) {
@@ -26,6 +38,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         ok: false,
+        code: "RATE_LIMITED",
         mode: "mailto-fallback",
         message: "Too many contact requests. Please wait a few minutes or email directly.",
       },
@@ -36,13 +49,41 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  let rawBody: unknown;
+  let rawText: string;
   try {
-    rawBody = await request.json();
+    rawText = await request.text();
   } catch {
     return NextResponse.json(
       {
         ok: false,
+        code: "BAD_REQUEST",
+        mode: "mailto-fallback",
+        message: "Unable to read request body.",
+      },
+      { status: 400 }
+    );
+  }
+
+  if (Buffer.byteLength(rawText, "utf8") > MAX_CONTACT_PAYLOAD_BYTES) {
+    return NextResponse.json(
+      {
+        ok: false,
+        code: "PAYLOAD_TOO_LARGE",
+        mode: "mailto-fallback",
+        message: "Request payload exceeds the 16 KB safety limit.",
+      },
+      { status: 413 }
+    );
+  }
+
+  let rawBody: unknown;
+  try {
+    rawBody = JSON.parse(rawText);
+  } catch {
+    return NextResponse.json(
+      {
+        ok: false,
+        code: "BAD_REQUEST",
         mode: "mailto-fallback",
         message: "Invalid JSON payload.",
       },
@@ -52,9 +93,9 @@ export async function POST(request: NextRequest) {
 
   const parsed = contactSchema.safeParse(rawBody);
   if (!parsed.success) {
-    const fieldErrors: Record<string, string> = {};
+    const fieldErrors: Partial<Record<ContactField, string>> = {};
     for (const issue of parsed.error.issues) {
-      const key = String(issue.path[0] ?? "");
+      const key = issue.path[0] as ContactField | undefined;
       if (key && !fieldErrors[key]) {
         fieldErrors[key] = issue.message;
       }
@@ -63,6 +104,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         ok: false,
+        code: "VALIDATION_ERROR",
         mode: "mailto-fallback",
         message: "Please review the highlighted fields.",
         fieldErrors,
@@ -73,7 +115,24 @@ export async function POST(request: NextRequest) {
 
   const data = parsed.data;
 
-  // Honeypot triggered: pretend success without dispatching email
+  // Defense-in-depth inspection against SQLi / XSS probe payloads
+  if (
+    containsSuspiciousInjectionPattern(data.name) ||
+    containsSuspiciousInjectionPattern(data.subject) ||
+    containsSuspiciousInjectionPattern(data.message)
+  ) {
+    return NextResponse.json(
+      {
+        ok: false,
+        code: "VALIDATION_ERROR",
+        mode: "mailto-fallback",
+        message: "Input contains disallowed script or injection syntax.",
+      },
+      { status: 400 }
+    );
+  }
+
+  // Honeypot triggered: silently neutralize bot without dispatching email
   if (data.website.trim().length > 0) {
     return NextResponse.json({
       ok: true,
@@ -131,16 +190,13 @@ export async function POST(request: NextRequest) {
     });
 
     if (!resendRes.ok) {
-      return NextResponse.json(
-        {
-          ok: true,
-          mode: "mailto-fallback",
-          message:
-            "Email provider could not process the request right now. You can send via your email client below.",
-          mailtoUrl,
-        },
-        { status: 200 }
-      );
+      return NextResponse.json({
+        ok: true,
+        mode: "mailto-fallback",
+        message:
+          "Email provider could not process the request right now. You can send via your email client below.",
+        mailtoUrl,
+      });
     }
 
     return NextResponse.json({
@@ -149,15 +205,12 @@ export async function POST(request: NextRequest) {
       message: "Message delivered successfully. Joseph will respond as soon as possible.",
     });
   } catch {
-    return NextResponse.json(
-      {
-        ok: true,
-        mode: "mailto-fallback",
-        message:
-          "Email delivery service is temporarily unreachable. Use your email client below to complete sending.",
-        mailtoUrl,
-      },
-      { status: 200 }
-    );
+    return NextResponse.json({
+      ok: true,
+      mode: "mailto-fallback",
+      message:
+        "Email delivery service is temporarily unreachable. Use your email client below to complete sending.",
+      mailtoUrl,
+    });
   }
 }
